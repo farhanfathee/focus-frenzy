@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Frenzy - Dual Screen Launcher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1e 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .launcher-container {
+            max-width: 800px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #F5A623, #4ECDC4, #C080D8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .subtitle {
+            font-size: 1.2em;
+            color: #8080a0;
+            margin-bottom: 40px;
+        }
+        .screen-buttons {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin: 40px 0;
+        }
+        .screen-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            width: 250px;
+            transition: all 0.3s ease;
+        }
+        .screen-card:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-5px);
+        }
+        .screen-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+        .screen-card.left h3 {
+            color: #4ECDC4;
+        }
+        .screen-card.right h3 {
+            color: #C080D8;
+        }
+        .screen-card p {
+            color: #a0a0b0;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+        .launch-btn {
+            background: linear-gradient(135deg, #00d2d3, #0099cc);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .launch-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 210, 211, 0.4);
+        }
+        .launch-btn.right {
+            background: linear-gradient(135deg, #C080D8, #9b85c8);
+        }
+        .launch-btn.right:hover {
+            box-shadow: 0 8px 25px rgba(192, 128, 216, 0.4);
+        }
+        .launch-all {
+            margin-top: 50px;
+        }
+        .launch-all-btn {
+            background: linear-gradient(135deg, #F5A623, #f7c26b);
+            border: none;
+            color: white;
+            padding: 20px 50px;
+            font-size: 1.3em;
+            font-weight: bold;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .launch-all-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(245, 166, 35, 0.5);
+        }
+        .instructions {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: #b0b0c0;
+        }
+        .instructions strong {
+            color: #00d2d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="launcher-container">
+        <h1>FOCUS FRENZY</h1>
+        <p class="subtitle">Dual Screen Setup - Synchronized Interactive Experience</p>
+
+        <div class="screen-buttons">
+            <div class="screen-card left">
+                <h3>SCREEN A</h3>
+                <p>Team A (Left TV)<br>Memory Match → Word Search</p>
+                <button class="launch-btn left" onclick="openScreen('left')">Launch Screen A</button>
+            </div>
+
+            <div class="screen-card right">
+                <h3>SCREEN B</h3>
+                <p>Team B (Right TV)<br>Word Search → Memory Match</p>
+                <button class="launch-btn right" onclick="openScreen('right')">Launch Screen B</button>
+            </div>
+        </div>
+
+        <div class="launch-all">
+            <button class="launch-all-btn" onclick="openBoth()">🚀 LAUNCH BOTH SCREENS</button>
+        </div>
+
+        <div class="instructions">
+            <strong>Setup Instructions:</strong><br>
+            1. Click "LAUNCH BOTH SCREENS" to open both windows<br>
+            2. Drag each window to its respective TV/monitor<br>
+            3. Press F11 on each window to enter fullscreen<br>
+            4. Both screens will automatically stay synchronized<br>
+            5. Start the game from either screen - they work together!
+        </div>
+    </div>
+
+    <script>
+        let leftWindow = null;
+        let rightWindow = null;
+
+        function openScreen(screen) {
+            const url = `index.html?screen=${screen}`;
+            const features = 'width=1920,height=1080';
+
+            if (screen === 'left') {
+                leftWindow = window.open(url, 'ScreenLeft', features);
+            } else {
+                rightWindow = window.open(url, 'ScreenRight', features);
+            }
+        }
+
+        function openBoth() {
+            openScreen('left');
+            setTimeout(() => openScreen('right'), 500);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '1') openScreen('left');
+            if (e.key === '2') openScreen('right');
+            if (e.key === ' ') openBoth();
+        });
+    </script>
+</body>
+</html>

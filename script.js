@@ -1,6 +1,17 @@
 /* =========================================================
    FOCUS FRENZY - Neurodivergent Interactive Game
+   DUAL SCREEN SYNCHRONIZED VERSION
    ========================================================= */
+
+// ===== SCREEN MODE =====
+const SCREEN_MODE = window.SCREEN_MODE || 'full'; // 'left', 'right', or 'full'
+const IS_DUAL_SCREEN = SCREEN_MODE !== 'full';
+
+// ===== BROADCAST CHANNEL FOR SYNC =====
+let syncChannel = null;
+if (IS_DUAL_SCREEN) {
+    syncChannel = new BroadcastChannel('focus-frenzy-sync');
+}
 
 // ===== CONFIGURATION =====
 const CONFIG = {
@@ -9,7 +20,7 @@ const CONFIG = {
     MEMORY_COLS: 5,
     MEMORY_ROWS: 4,
     FLIP_DELAY: 1000,         // ms before wrong cards flip back
-    CANVAS_W: 3840,
+    CANVAS_W: IS_DUAL_SCREEN ? 1920 : 3840,
     CANVAS_H: 1080,
 };
 
@@ -108,6 +119,164 @@ function scaleToFit() {
     document.body.style.zoom = scale;
 }
 
+// ===== DUAL SCREEN SYNC FUNCTIONS =====
+function broadcastSync(type, data = {}) {
+    if (!syncChannel) return;
+    syncChannel.postMessage({ type, data, timestamp: Date.now() });
+}
+
+function setupSyncListener() {
+    if (!syncChannel) return;
+
+    syncChannel.onmessage = (event) => {
+        const { type, data } = event.data;
+
+        switch(type) {
+            case 'START_GAME':
+                if (!state.started) {
+                    startGame(true); // true = triggered by sync
+                }
+                break;
+            case 'TIMER_SYNC':
+                if (Math.abs(state.timeLeft - data.timeLeft) > 1) {
+                    state.timeLeft = data.timeLeft;
+                    updateTimerDisplay();
+                }
+                break;
+            case 'START_ROUND':
+                if (state.round !== data.round) {
+                    startRound(data.round, true);
+                }
+                break;
+            case 'SWITCH_CONTINUE':
+                DOM.overlay.classList.remove('active');
+                setTimeout(() => startRound(2), 500);
+                break;
+            case 'END_REPLAY':
+                DOM.overlay.classList.remove('active');
+                state.started = false;
+                state.round = 0;
+                setTimeout(() => startGame(true), 500);
+                break;
+            case 'SHOW_SWITCH':
+                showSwitchOverlay(true);
+                break;
+            case 'SHOW_END':
+                showEndScreen(true);
+                break;
+        }
+    };
+}
+
+function hideNonActiveScreen() {
+    if (!IS_DUAL_SCREEN) return;
+
+    const leftScreen = document.getElementById('left-screen');
+    const rightScreen = document.getElementById('right-screen');
+    const divider = document.getElementById('screen-divider');
+    const gameContainer = document.getElementById('game-container');
+
+    if (SCREEN_MODE === 'left') {
+        rightScreen.style.display = 'none';
+        divider.style.display = 'none';
+        leftScreen.style.width = '100%';
+        gameContainer.style.gridTemplateColumns = '1fr';
+        document.body.classList.add('screen-left');
+    } else if (SCREEN_MODE === 'right') {
+        leftScreen.style.display = 'none';
+        divider.style.display = 'none';
+        rightScreen.style.width = '100%';
+        gameContainer.style.gridTemplateColumns = '1fr';
+        document.body.classList.add('screen-right');
+    }
+}
+
+function addSyncIndicator() {
+    if (!IS_DUAL_SCREEN) return;
+
+    const indicator = document.getElementById('sync-indicator');
+    if (!indicator) return;
+
+    indicator.style.cssText = `
+        position: fixed;
+        top: 10px;
+        ${SCREEN_MODE === 'left' ? 'left' : 'right'}: 10px;
+        background: ${SCREEN_MODE === 'left' ? '#4ECDC4' : '#C080D8'};
+        color: white;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 14px;
+        z-index: 10000;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    `;
+    indicator.textContent = SCREEN_MODE === 'left' ? '📺 SCREEN A' : '📺 SCREEN B';
+    indicator.style.display = 'block';
+}
+
+function customizeStartScreen() {
+    if (!IS_DUAL_SCREEN) return;
+
+    const startContent = document.getElementById('start-content');
+    const heroLeft = document.querySelector('.start-hero-left');
+    const heroRight = document.querySelector('.start-hero-right');
+
+    if (SCREEN_MODE === 'left') {
+        // Screen A - Show only Team A info
+        heroRight.style.display = 'none';
+
+        startContent.innerHTML = `
+            <h1>FOCUS FRENZY</h1>
+            <p class="subtitle">An interactive experience about task switching &amp; executive functioning</p>
+            <div class="team-info" style="max-width: 600px; margin: 0 auto;">
+                <div class="team-card" style="border: 3px solid #4ECDC4; background: rgba(78, 205, 196, 0.1);">
+                    <div class="team-label" style="color: #4ECDC4; font-size: 32px;">TEAM A</div>
+                    <div class="team-task" style="font-size: 28px; margin: 20px 0;">ROUND 1 &mdash; Memory Match</div>
+                    <div class="team-desc" style="font-size: 22px;">Match picture cards with text cards</div>
+                    <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid rgba(78, 205, 196, 0.3);">
+                        <div class="team-task" style="font-size: 28px; margin: 20px 0;">ROUND 2 &mdash; Word Search</div>
+                        <div class="team-desc" style="font-size: 22px;">Tap any letter of a hidden word to find it</div>
+                    </div>
+                </div>
+            </div>
+            <p class="switch-note" style="margin-top: 40px;">After 2 minutes, you will <strong>SWITCH TASKS!</strong></p>
+            <button class="start-btn" id="start-btn">TAP TO START</button>
+        `;
+
+        // Re-attach event listeners
+        const newBtn = document.getElementById('start-btn');
+        newBtn.addEventListener('click', () => startGame(false));
+        newBtn.addEventListener('touchend', (e) => { e.preventDefault(); startGame(false); });
+
+    } else if (SCREEN_MODE === 'right') {
+        // Screen B - Show only Team B info
+        heroLeft.style.display = 'none';
+
+        startContent.innerHTML = `
+            <h1>FOCUS FRENZY</h1>
+            <p class="subtitle">An interactive experience about task switching &amp; executive functioning</p>
+            <div class="team-info" style="max-width: 600px; margin: 0 auto;">
+                <div class="team-card" style="border: 3px solid #C080D8; background: rgba(192, 128, 216, 0.1);">
+                    <div class="team-label" style="color: #C080D8; font-size: 32px;">TEAM B</div>
+                    <div class="team-task" style="font-size: 28px; margin: 20px 0;">ROUND 1 &mdash; Word Search</div>
+                    <div class="team-desc" style="font-size: 22px;">Tap any letter of a hidden word to find it</div>
+                    <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid rgba(192, 128, 216, 0.3);">
+                        <div class="team-task" style="font-size: 28px; margin: 20px 0;">ROUND 2 &mdash; Memory Match</div>
+                        <div class="team-desc" style="font-size: 22px;">Match picture cards with text cards</div>
+                    </div>
+                </div>
+            </div>
+            <p class="switch-note" style="margin-top: 40px;">After 2 minutes, you will <strong>SWITCH TASKS!</strong></p>
+            <button class="start-btn" id="start-btn">TAP TO START</button>
+        `;
+
+        // Re-attach event listeners
+        const newBtn = document.getElementById('start-btn');
+        newBtn.addEventListener('click', () => startGame(false));
+        newBtn.addEventListener('touchend', (e) => { e.preventDefault(); startGame(false); });
+    }
+}
+
 // ===== INITIALIZATION =====
 window.addEventListener('DOMContentLoaded', () => {
     DOM.startOverlay = document.getElementById('start-overlay');
@@ -121,28 +290,46 @@ window.addEventListener('DOMContentLoaded', () => {
     DOM.overlayContent = document.getElementById('overlay-content');
     DOM.confettiCanvas = document.getElementById('confetti-canvas');
 
-    DOM.startBtn.addEventListener('click', startGame);
-    DOM.startBtn.addEventListener('touchend', (e) => { e.preventDefault(); startGame(); });
+    DOM.startBtn.addEventListener('click', () => startGame(false));
+    DOM.startBtn.addEventListener('touchend', (e) => { e.preventDefault(); startGame(false); });
+
+    // Dual screen setup
+    if (IS_DUAL_SCREEN) {
+        setupSyncListener();
+        hideNonActiveScreen();
+        addSyncIndicator();
+        customizeStartScreen();
+    }
 
     scaleToFit();
     window.addEventListener('resize', scaleToFit);
 });
 
 // ===== GAME FLOW =====
-function startGame() {
+function startGame(isSync = false) {
     if (state.started) return;
     state.started = true;
+
+    // Broadcast to other screen
+    if (!isSync && IS_DUAL_SCREEN) {
+        broadcastSync('START_GAME');
+    }
 
     DOM.startOverlay.classList.add('hiding');
     setTimeout(() => DOM.startOverlay.classList.add('hidden'), 800);
 
-    startRound(1);
+    startRound(1, isSync);
 }
 
-function startRound(roundNum) {
+function startRound(roundNum, isSync = false) {
     state.round = roundNum;
     state.timeLeft = CONFIG.TIMER_DURATION;
     DOM.roundLabel.textContent = `ROUND ${roundNum} OF 2`;
+
+    // Broadcast to other screen
+    if (!isSync && IS_DUAL_SCREEN) {
+        broadcastSync('START_ROUND', { round: roundNum });
+    }
 
     // Clear screens
     DOM.leftInner.innerHTML = '';
@@ -156,13 +343,26 @@ function startRound(roundNum) {
         state.rightGame = 'memory';
     }
 
-    // Initialize games
-    if (state.leftGame === 'memory') {
-        state.memory = initMemoryMatch(DOM.leftInner, 'teal');
-        state.wordSearch = initWordSearch(DOM.rightInner, 'purple');
+    // Initialize games (only the one this screen needs in dual mode)
+    if (IS_DUAL_SCREEN) {
+        const myGame = SCREEN_MODE === 'left' ? state.leftGame : state.rightGame;
+        const myContainer = SCREEN_MODE === 'left' ? DOM.leftInner : DOM.rightInner;
+        const myTheme = SCREEN_MODE === 'left' ? 'teal' : 'purple';
+
+        if (myGame === 'memory') {
+            state.memory = initMemoryMatch(myContainer, myTheme);
+        } else {
+            state.wordSearch = initWordSearch(myContainer, myTheme);
+        }
     } else {
-        state.wordSearch = initWordSearch(DOM.leftInner, 'teal');
-        state.memory = initMemoryMatch(DOM.rightInner, 'purple');
+        // Full screen mode - initialize both
+        if (state.leftGame === 'memory') {
+            state.memory = initMemoryMatch(DOM.leftInner, 'teal');
+            state.wordSearch = initWordSearch(DOM.rightInner, 'purple');
+        } else {
+            state.wordSearch = initWordSearch(DOM.leftInner, 'teal');
+            state.memory = initMemoryMatch(DOM.rightInner, 'purple');
+        }
     }
 
     updateTimerDisplay();
@@ -175,6 +375,11 @@ function startTimer() {
     state.timerInterval = setInterval(() => {
         state.timeLeft--;
         updateTimerDisplay();
+
+        // Sync timer every 5 seconds in dual screen mode
+        if (IS_DUAL_SCREEN && state.timeLeft % 5 === 0) {
+            broadcastSync('TIMER_SYNC', { timeLeft: state.timeLeft });
+        }
 
         if (state.timeLeft <= 0) {
             clearInterval(state.timerInterval);
@@ -201,21 +406,26 @@ function updateTimerDisplay() {
 
 function onTimerEnd() {
     if (state.round === 1) {
-        showSwitchOverlay();
+        showSwitchOverlay(false);
     } else {
-        showEndScreen();
+        showEndScreen(false);
     }
 }
 
 // ===== SWITCH OVERLAY =====
-function showSwitchOverlay() {
+function showSwitchOverlay(isSync = false) {
     playSwitchSound();
+
+    // Broadcast to other screen
+    if (!isSync && IS_DUAL_SCREEN) {
+        broadcastSync('SHOW_SWITCH');
+    }
 
     DOM.overlayContent.innerHTML = `
         <div class="overlay-mascots">
-            <div class="mascot-bounce" style="animation-delay:0s"><svg width="120" height="120"><use href="#char-orange"/></svg></div>
-            <div class="mascot-bounce" style="animation-delay:0.2s"><svg width="132" height="126"><use href="#char-teal"/></svg></div>
-            <div class="mascot-bounce" style="animation-delay:0.4s"><svg width="132" height="126"><use href="#char-purple"/></svg></div>
+            <div class="mascot-bounce" style="animation-delay:0s"><svg width="120" height="126" viewBox="0 0 220 230"><use href="#char-orange"/></svg></div>
+            <div class="mascot-bounce" style="animation-delay:0.2s"><svg width="132" height="120" viewBox="0 0 240 220"><use href="#char-teal"/></svg></div>
+            <div class="mascot-bounce" style="animation-delay:0.4s"><svg width="140" height="124" viewBox="0 0 260 230"><use href="#char-purple"/></svg></div>
         </div>
         <h1>SWITCH TASKS!</h1>
         <p class="overlay-subtitle">Time to swap! Experience what task switching feels like.</p>
@@ -225,28 +435,36 @@ function showSwitchOverlay() {
     DOM.overlay.classList.add('active');
 
     const btn = document.getElementById('switch-btn');
-    btn.addEventListener('click', () => {
+    const handleClick = () => {
+        if (IS_DUAL_SCREEN) {
+            broadcastSync('SWITCH_CONTINUE');
+        }
         DOM.overlay.classList.remove('active');
         setTimeout(() => startRound(2), 500);
-    });
+    };
+    btn.addEventListener('click', handleClick);
     btn.addEventListener('touchend', (e) => {
         e.preventDefault();
-        DOM.overlay.classList.remove('active');
-        setTimeout(() => startRound(2), 500);
+        handleClick();
     });
 }
 
 // ===== END SCREEN =====
-function showEndScreen() {
+function showEndScreen(isSync = false) {
     if (state.timerInterval) clearInterval(state.timerInterval);
     playCompleteSound();
     launchConfetti();
 
+    // Broadcast to other screen
+    if (!isSync && IS_DUAL_SCREEN) {
+        broadcastSync('SHOW_END');
+    }
+
     DOM.overlayContent.innerHTML = `
         <div class="overlay-mascots">
-            <div class="mascot-bounce" style="animation-delay:0s"><svg width="120" height="120"><use href="#char-orange"/></svg></div>
-            <div class="mascot-bounce" style="animation-delay:0.2s"><svg width="132" height="126"><use href="#char-teal"/></svg></div>
-            <div class="mascot-bounce" style="animation-delay:0.4s"><svg width="132" height="126"><use href="#char-purple"/></svg></div>
+            <div class="mascot-bounce" style="animation-delay:0s"><svg width="120" height="126" viewBox="0 0 220 230"><use href="#char-orange"/></svg></div>
+            <div class="mascot-bounce" style="animation-delay:0.2s"><svg width="132" height="120" viewBox="0 0 240 220"><use href="#char-teal"/></svg></div>
+            <div class="mascot-bounce" style="animation-delay:0.4s"><svg width="140" height="124" viewBox="0 0 260 230"><use href="#char-purple"/></svg></div>
         </div>
         <p class="end-question">Did switching tasks make it harder to focus?</p>
         <p class="end-explanation">
@@ -254,24 +472,25 @@ function showEndScreen() {
             For many neurodivergent individuals, frequent switching can make tasks more challenging.
             This is not a limitation &mdash; it's simply how some brains process information differently.
         </p>
-        <p style="font-size:22px; color:#90a4ae; margin-top:20px;">Take a moment to reflect on how the experience felt.</p>
+        <p style="font-size:22px; color:#8080a0; margin-top:20px;">Take a moment to reflect on how the experience felt.</p>
         <button class="overlay-btn" id="replay-btn">PLAY AGAIN</button>
     `;
     DOM.overlay.classList.add('active');
 
     const btn = document.getElementById('replay-btn');
-    btn.addEventListener('click', () => {
+    const handleReplay = () => {
+        if (IS_DUAL_SCREEN) {
+            broadcastSync('END_REPLAY');
+        }
         DOM.overlay.classList.remove('active');
         state.started = false;
         state.round = 0;
-        setTimeout(() => startGame(), 500);
-    });
+        setTimeout(() => startGame(false), 500);
+    };
+    btn.addEventListener('click', handleReplay);
     btn.addEventListener('touchend', (e) => {
         e.preventDefault();
-        DOM.overlay.classList.remove('active');
-        state.started = false;
-        state.round = 0;
-        setTimeout(() => startGame(), 500);
+        handleReplay();
     });
 }
 
@@ -288,17 +507,39 @@ function initMemoryMatch(container, theme) {
         complete: false,
     };
 
-    // Build cards: each number 1-10 gets two identical cards
-    const cardData = [];
-    const charOptions = ['char-orange', 'char-teal', 'char-purple'];
+    // Build cards: exact order from reference image (20 cards, 10 pairs)
+    // Grid layout: Row 1: Zaya-O, Aiden-P, Zaya-O, Lena-G, Aiden-P
+    //              Row 2: Lena-G, Lena-G, Zaya-O, Zaya-O, Lena-G
+    //              Row 3: Aiden-P, Aiden-P, Lena-G, Aiden-P, Aiden-P
+    //              Row 4: Zaya-T, Lena-G, Lena-G, Zaya-T, Aiden-P
+    const cardData = [
+        // Row 1
+        { pairId: 1, char: { img: './Assets/PNG Assets/Flip Zaya.png', bg: 'orange-bg' } },
+        { pairId: 2, char: { img: './Assets/PNG Assets/Flip Aiden.png', bg: 'pink-bg' } },
+        { pairId: 1, char: { img: './Assets/PNG Assets/Flip Zaya.png', bg: 'orange-bg' } },
+        { pairId: 3, char: { img: './Assets/PNG Assets/Flip Lena.png', bg: 'green-bg' } },
+        { pairId: 2, char: { img: './Assets/PNG Assets/Flip Aiden.png', bg: 'pink-bg' } },
+        // Row 2
+        { pairId: 3, char: { img: './Assets/PNG Assets/Flip Lena.png', bg: 'green-bg' } },
+        { pairId: 4, char: { img: './Assets/PNG Assets/Flip Lena.png', bg: 'green-bg' } },
+        { pairId: 5, char: { img: './Assets/PNG Assets/Flip Zaya.png', bg: 'orange-bg' } },
+        { pairId: 5, char: { img: './Assets/PNG Assets/Flip Zaya.png', bg: 'orange-bg' } },
+        { pairId: 4, char: { img: './Assets/PNG Assets/Flip Lena.png', bg: 'green-bg' } },
+        // Row 3
+        { pairId: 6, char: { img: './Assets/PNG Assets/Flip Aiden.png', bg: 'pink-bg' } },
+        { pairId: 7, char: { img: './Assets/PNG Assets/Flip Aiden.png', bg: 'pink-bg' } },
+        { pairId: 8, char: { img: './Assets/PNG Assets/Flip Lena.png', bg: 'green-bg' } },
+        { pairId: 6, char: { img: './Assets/PNG Assets/Flip Aiden.png', bg: 'pink-bg' } },
+        { pairId: 7, char: { img: './Assets/PNG Assets/Flip Aiden.png', bg: 'pink-bg' } },
+        // Row 4
+        { pairId: 9, char: { img: './Assets/PNG Assets/Flip Zaya.png', bg: 'teal-bg' } },
+        { pairId: 8, char: { img: './Assets/PNG Assets/Flip Lena.png', bg: 'green-bg' } },
+        { pairId: 10, char: { img: './Assets/PNG Assets/Flip Lena.png', bg: 'green-bg' } },
+        { pairId: 9, char: { img: './Assets/PNG Assets/Flip Zaya.png', bg: 'teal-bg' } },
+        { pairId: 10, char: { img: './Assets/PNG Assets/Flip Aiden.png', bg: 'pink-bg' } }
+    ];
 
-    for (let n = 1; n <= MEMORY_PAIR_COUNT; n++) {
-        // Two cards per number
-        cardData.push({ pairId: n, number: n, backChar: charOptions[(n - 1) % 3] });
-        cardData.push({ pairId: n, number: n, backChar: charOptions[n % 3] });
-    }
-
-    ms.cards = shuffleArray(cardData);
+    ms.cards = cardData; // Use exact order, don't shuffle
 
     // Build DOM
     const header = document.createElement('div');
@@ -335,12 +576,11 @@ function initMemoryMatch(container, theme) {
 
         el.innerHTML = `
             <div class="memory-card-inner">
-                <div class="card-face card-face-back">
-                    <div class="back-dots"></div>
-                    <svg class="back-char" viewBox="0 0 220 210"><use href="#${card.backChar}"/></svg>
+                <div class="card-face card-face-back ${card.char.bg}">
+                    <img src="${card.char.img}" class="card-char-img" alt="Character">
                 </div>
                 <div class="card-face card-face-front">
-                    <div class="card-number">${card.number}</div>
+                    <div class="card-number">${card.pairId + 1}</div>
                 </div>
             </div>
         `;
@@ -621,13 +861,16 @@ function onGameComplete(containerEl, gameType) {
 
     const badge = document.createElement('div');
     badge.className = 'task-complete-badge';
+    const charInfo = gameType === 'memory'
+        ? { id: 'char-orange', vb: '0 0 220 230' }
+        : { id: 'char-purple', vb: '0 0 260 230' };
     badge.innerHTML = `
         <div style="margin-bottom:12px">
-            <svg width="80" height="80"><use href="#char-${gameType === 'memory' ? 'orange' : 'purple'}"/></svg>
+            <svg width="80" height="84" viewBox="${charInfo.vb}"><use href="#${charInfo.id}"/></svg>
         </div>
         <h3>WELL DONE!</h3>
         <p>You completed the ${gameType === 'memory' ? 'Memory Match' : 'Word Search'}!</p>
-        <p style="font-size:18px; color:#90a4ae; margin-top:8px;">Wait for the timer to finish...</p>
+        <p style="font-size:18px; color:#8080a0; margin-top:8px;">Wait for the timer to finish...</p>
     `;
     containerEl.appendChild(badge);
 }
@@ -641,7 +884,7 @@ function launchConfetti() {
     canvas.height = CONFIG.CANVAS_H;
     const ctx = canvas.getContext('2d');
 
-    const colors = ['#F5A623', '#4DB6AC', '#B39DDB', '#66bb6a', '#ef5350', '#42a5f5', '#ffca28'];
+    const colors = ['#f5a623', '#4ecdc4', '#9b85c8', '#e84393', '#ff6b9d', '#00d2d3', '#f783ac'];
     const particles = [];
 
     for (let i = 0; i < 200; i++) {
