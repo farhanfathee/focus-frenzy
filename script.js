@@ -217,64 +217,10 @@ function addSyncIndicator() {
 function customizeStartScreen() {
     if (!IS_DUAL_SCREEN) return;
 
-    const startContent = document.getElementById('start-content');
-    const heroLeft = document.querySelector('.start-hero-left');
-    const heroRight = document.querySelector('.start-hero-right');
-
-    if (SCREEN_MODE === 'left') {
-        // Screen A - Show only Team A info
-        heroRight.style.display = 'none';
-
-        startContent.innerHTML = `
-            <h1>FOCUS FRENZY</h1>
-            <p class="subtitle">An interactive experience about task switching &amp; executive functioning</p>
-            <div class="team-info" style="max-width: 600px; margin: 0 auto;">
-                <div class="team-card" style="border: 3px solid #4ECDC4; background: rgba(78, 205, 196, 0.1);">
-                    <div class="team-label" style="color: #4ECDC4; font-size: 32px;">TEAM A</div>
-                    <div class="team-task" style="font-size: 28px; margin: 20px 0;">ROUND 1 &mdash; Memory Match</div>
-                    <div class="team-desc" style="font-size: 22px;">Match picture cards with text cards</div>
-                    <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid rgba(78, 205, 196, 0.3);">
-                        <div class="team-task" style="font-size: 28px; margin: 20px 0;">ROUND 2 &mdash; Word Search</div>
-                        <div class="team-desc" style="font-size: 22px;">Tap any letter of a hidden word to find it</div>
-                    </div>
-                </div>
-            </div>
-            <p class="switch-note" style="margin-top: 40px;">After 2 minutes, you will <strong>SWITCH TASKS!</strong></p>
-            <button class="start-btn" id="start-btn">TAP TO START</button>
-        `;
-
-        // Re-attach event listeners
-        const newBtn = document.getElementById('start-btn');
-        newBtn.addEventListener('click', () => startGame(false));
-        newBtn.addEventListener('touchend', (e) => { e.preventDefault(); startGame(false); });
-
-    } else if (SCREEN_MODE === 'right') {
-        // Screen B - Show only Team B info
-        heroLeft.style.display = 'none';
-
-        startContent.innerHTML = `
-            <h1>FOCUS FRENZY</h1>
-            <p class="subtitle">An interactive experience about task switching &amp; executive functioning</p>
-            <div class="team-info" style="max-width: 600px; margin: 0 auto;">
-                <div class="team-card" style="border: 3px solid #C080D8; background: rgba(192, 128, 216, 0.1);">
-                    <div class="team-label" style="color: #C080D8; font-size: 32px;">TEAM B</div>
-                    <div class="team-task" style="font-size: 28px; margin: 20px 0;">ROUND 1 &mdash; Word Search</div>
-                    <div class="team-desc" style="font-size: 22px;">Tap any letter of a hidden word to find it</div>
-                    <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid rgba(192, 128, 216, 0.3);">
-                        <div class="team-task" style="font-size: 28px; margin: 20px 0;">ROUND 2 &mdash; Memory Match</div>
-                        <div class="team-desc" style="font-size: 22px;">Match picture cards with text cards</div>
-                    </div>
-                </div>
-            </div>
-            <p class="switch-note" style="margin-top: 40px;">After 2 minutes, you will <strong>SWITCH TASKS!</strong></p>
-            <button class="start-btn" id="start-btn">TAP TO START</button>
-        `;
-
-        // Re-attach event listeners
-        const newBtn = document.getElementById('start-btn');
-        newBtn.addEventListener('click', () => startGame(false));
-        newBtn.addEventListener('touchend', (e) => { e.preventDefault(); startGame(false); });
-    }
+    // Both screens show identical content (no Team A/B split)
+    // Start screen is duplicated on both screens as shown in reference
+    const startOverlay = document.getElementById('start-overlay');
+    startOverlay.style.width = '1920px';
 }
 
 // ===== INITIALIZATION =====
@@ -421,15 +367,33 @@ function showSwitchOverlay(isSync = false) {
         broadcastSync('SHOW_SWITCH');
     }
 
+    // Different message based on what game this screen currently has
+    let taskMessage = '';
+    if (IS_DUAL_SCREEN) {
+        const myCurrentGame = SCREEN_MODE === 'left' ? state.leftGame : state.rightGame;
+        if (myCurrentGame === 'memory') {
+            taskMessage = '<p>Now try the <strong>Word Search</strong></p>';
+        } else {
+            taskMessage = '<p>Now try the <strong>Memory Match</strong></p>';
+        }
+    } else {
+        taskMessage = '<p>Team A: Now try the <strong>Word Search</strong><br>Team B: Now try the <strong>Memory Match</strong></p>';
+    }
+
     DOM.overlayContent.innerHTML = `
         <div class="overlay-mascots">
-            <div class="mascot-bounce" style="animation-delay:0s"><svg width="120" height="126" viewBox="0 0 220 230"><use href="#char-orange"/></svg></div>
-            <div class="mascot-bounce" style="animation-delay:0.2s"><svg width="132" height="120" viewBox="0 0 240 220"><use href="#char-teal"/></svg></div>
-            <div class="mascot-bounce" style="animation-delay:0.4s"><svg width="140" height="124" viewBox="0 0 260 230"><use href="#char-purple"/></svg></div>
+            <div class="mascot-bounce" style="animation-delay:0s"><svg width="120" height="126" viewBox="0 0 220 230"><use href="#char-teal"/></svg></div>
+            <div class="mascot-bounce" style="animation-delay:0.2s"><svg width="132" height="120" viewBox="0 0 240 220"><use href="#char-purple"/></svg></div>
+            <div class="mascot-bounce" style="animation-delay:0.4s"><svg width="140" height="124" viewBox="0 0 260 230"><use href="#char-orange"/></svg></div>
         </div>
         <h1>SWITCH TASKS!</h1>
-        <p class="overlay-subtitle">Time to swap! Experience what task switching feels like.</p>
-        <p>Team A: Now try the <strong>Word Search</strong><br>Team B: Now try the <strong>Memory Match</strong></p>
+        <p class="overlay-subtitle">Did switching tasks make it harder to focus?</p>
+        <p style="font-size: 20px; color: rgba(255,255,255,0.6); max-width: 800px; margin: 20px auto; line-height: 1.6;">
+            Executive functioning is about how the brain manages attention and task switching.<br><br>
+            For many neurodivergent individuals, frequent switching can make tasks more challenging.
+            This is not a limitation — it's simply how some brains process information differently.
+        </p>
+        ${taskMessage}
         <button class="overlay-btn" id="switch-btn">CONTINUE</button>
     `;
     DOM.overlay.classList.add('active');
@@ -460,11 +424,35 @@ function showEndScreen(isSync = false) {
         broadcastSync('SHOW_END');
     }
 
+    // Show game preview based on current screen's game
+    let gamePreview = '';
+    if (IS_DUAL_SCREEN) {
+        const myCurrentGame = SCREEN_MODE === 'left' ? state.leftGame : state.rightGame;
+
+        if (myCurrentGame === 'memory' && state.memory) {
+            // Show memory cards preview
+            const previewCards = state.memory.cards.slice(0, 5).map((card, i) => `
+                <div class="result-card-preview">
+                    <img src="${card.char.img}" style="width: 60px; height: auto;">
+                </div>
+            `).join('');
+            gamePreview = `<div style="display: flex; gap: 10px; justify-content: center; margin-top: 30px;">${previewCards}</div>`;
+        } else if (myCurrentGame === 'wordsearch' && state.wordSearch) {
+            // Show word search grid preview (smaller version)
+            const previewGrid = Array.from({ length: 6 }, (_, r) =>
+                Array.from({ length: 6 }, (_, c) =>
+                    state.wordSearch.grid[r] && state.wordSearch.grid[r][c] ? state.wordSearch.grid[r][c] : 'A'
+                ).join(' ')
+            ).join('<br>');
+            gamePreview = `<div style="font-size: 12px; font-family: monospace; color: rgba(255,255,255,0.4); margin-top: 30px; line-height: 1.8;">${previewGrid}</div>`;
+        }
+    }
+
     DOM.overlayContent.innerHTML = `
         <div class="overlay-mascots">
-            <div class="mascot-bounce" style="animation-delay:0s"><svg width="120" height="126" viewBox="0 0 220 230"><use href="#char-orange"/></svg></div>
-            <div class="mascot-bounce" style="animation-delay:0.2s"><svg width="132" height="120" viewBox="0 0 240 220"><use href="#char-teal"/></svg></div>
-            <div class="mascot-bounce" style="animation-delay:0.4s"><svg width="140" height="124" viewBox="0 0 260 230"><use href="#char-purple"/></svg></div>
+            <div class="mascot-bounce" style="animation-delay:0s"><svg width="120" height="126" viewBox="0 0 220 230"><use href="#char-teal"/></svg></div>
+            <div class="mascot-bounce" style="animation-delay:0.2s"><svg width="132" height="120" viewBox="0 0 240 220"><use href="#char-purple"/></svg></div>
+            <div class="mascot-bounce" style="animation-delay:0.4s"><svg width="140" height="124" viewBox="0 0 260 230"><use href="#char-orange"/></svg></div>
         </div>
         <p class="end-question">Did switching tasks make it harder to focus?</p>
         <p class="end-explanation">
@@ -473,6 +461,7 @@ function showEndScreen(isSync = false) {
             This is not a limitation &mdash; it's simply how some brains process information differently.
         </p>
         <p style="font-size:22px; color:#8080a0; margin-top:20px;">Take a moment to reflect on how the experience felt.</p>
+        ${gamePreview}
         <button class="overlay-btn" id="replay-btn">PLAY AGAIN</button>
     `;
     DOM.overlay.classList.add('active');

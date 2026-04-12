@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1440, initial-scale=1">
+    <title>Focus Frenzy - Home Page (Figma Capture)</title>
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #eef3f4;
+            --teal: #4DB6AC;
+            --teal-dark: #00897b;
+            --teal-light: #b2dfdb;
+            --orange: #F5A623;
+            --purple: #B39DDB;
+            --purple-dark: #7E57C2;
+            --text-dark: #263238;
+            --text-mid: #546e7a;
+            --card-bg: #ffffff;
+            --shadow: rgba(0, 0, 0, 0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-lg: 24px;
+        }
+
+        html, body {
+            width: 1440px;
+            height: 900px;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== START SCREEN ===== */
+        #start-overlay {
+            width: 1440px;
+            height: 900px;
+            background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 30%, #e8f5e9 60%, #ede7f6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #start-content {
+            text-align: center;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        #start-content h1 {
+            font-size: 80px;
+            font-weight: 900;
+            color: var(--teal-dark);
+            letter-spacing: 6px;
+            margin: 8px 0 8px;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        #start-content .subtitle {
+            font-size: 24px;
+            color: var(--text-mid);
+            margin-bottom: 32px;
+        }
+
+        .mascot-row {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 40px;
+            margin-bottom: 12px;
+        }
+
+        .team-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            margin: 24px 0;
+        }
+
+        .team-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 24px 40px;
+            box-shadow: 0 8px 30px var(--shadow);
+            min-width: 340px;
+        }
+
+        .team-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--teal);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .team-task {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .team-desc {
+            font-size: 15px;
+            color: var(--text-mid);
+        }
+
+        .team-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .switch-note {
+            font-size: 20px;
+            color: var(--orange);
+            margin: 16px 0 24px;
+        }
+
+        .start-btn {
+            padding: 18px 64px;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+            color: white;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(0, 137, 123, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hidden SVG Character Definitions -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+        <!-- ORANGE CHARACTER (Panda-like mascot) -->
+        <symbol id="char-orange" viewBox="0 0 200 200">
+            <ellipse cx="100" cy="118" rx="80" ry="72" fill="#F5A623"/>
+            <ellipse cx="38" cy="55" rx="18" ry="22" fill="#333"/>
+            <ellipse cx="162" cy="55" rx="18" ry="22" fill="#333"/>
+            <circle cx="68" cy="106" r="26" fill="white"/>
+            <circle cx="132" cy="106" r="26" fill="white"/>
+            <circle cx="72" cy="104" r="14" fill="#333"/>
+            <circle cx="128" cy="104" r="14" fill="#333"/>
+            <circle cx="77" cy="98" r="5" fill="white"/>
+            <circle cx="133" cy="98" r="5" fill="white"/>
+            <ellipse cx="100" cy="128" rx="8" ry="6" fill="#e88da0"/>
+            <path d="M88 140 Q100 154 112 140" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="46" cy="126" rx="14" ry="10" fill="#f8b4c8" opacity="0.5"/>
+            <ellipse cx="154" cy="126" rx="14" ry="10" fill="#f8b4c8" opacity="0.5"/>
+            <line x1="100" y1="46" x2="100" y2="20" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="100" cy="14" rx="7" ry="9" fill="white" stroke="#555" stroke-width="2"/>
+        </symbol>
+
+        <!-- TEAL CHARACTER (Blob with button eyes) -->
+        <symbol id="char-teal" viewBox="0 0 220 210">
+            <path d="M30 125 Q18 75 60 55 Q85 40 110 40 Q135 40 160 55 Q202 75 190 125 Q195 168 160 182 Q135 198 110 198 Q85 198 60 182 Q25 168 30 125Z" fill="#4DB6AC"/>
+            <ellipse cx="22" cy="135" rx="18" ry="14" fill="#4DB6AC"/>
+            <ellipse cx="198" cy="135" rx="18" ry="14" fill="#4DB6AC"/>
+            <circle cx="82" cy="112" r="24" fill="white"/>
+            <circle cx="142" cy="112" r="24" fill="white"/>
+            <circle cx="82" cy="112" r="10" fill="none" stroke="#333" stroke-width="3"/>
+            <circle cx="82" cy="112" r="3" fill="#333"/>
+            <line x1="134" y1="104" x2="150" y2="120" stroke="#333" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="150" y1="104" x2="134" y2="120" stroke="#333" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="110" cy="152" rx="10" ry="7" fill="#2a8a80"/>
+            <path d="M110 40 Q122 18 112 8 Q102 -2 96 8" stroke="#555" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </symbol>
+
+        <!-- PURPLE CHARACTER (Monkey-like with star eyes) -->
+        <symbol id="char-purple" viewBox="0 0 220 210">
+            <ellipse cx="110" cy="120" rx="78" ry="72" fill="#B39DDB"/>
+            <ellipse cx="22" cy="112" rx="24" ry="16" fill="#B39DDB" transform="rotate(-15 22 112)"/>
+            <ellipse cx="198" cy="112" rx="24" ry="16" fill="#B39DDB" transform="rotate(15 198 112)"/>
+            <circle cx="6" cy="105" r="12" fill="#B39DDB"/>
+            <circle cx="214" cy="105" r="12" fill="#B39DDB"/>
+            <circle cx="82" cy="105" r="28" fill="white"/>
+            <circle cx="138" cy="105" r="28" fill="white"/>
+            <polygon points="82,91 85,100 94,100 87,106 89,115 82,110 75,115 77,106 70,100 79,100" fill="#333"/>
+            <polygon points="138,91 141,100 150,100 143,106 145,115 138,110 131,115 133,106 126,100 135,100" fill="#333"/>
+            <path d="M100 145 Q110 156 120 145" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <line x1="110" y1="48" x2="110" y2="24" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="110" cy="18" r="8" fill="white" stroke="#555" stroke-width="2"/>
+        </symbol>
+    </svg>
+
+    <div id="start-overlay">
+        <div id="start-content">
+            <div class="mascot-row">
+                <div>
+                    <svg width="120" height="120"><use href="#char-orange"/></svg>
+                </div>
+                <div>
+                    <svg width="132" height="126"><use href="#char-teal"/></svg>
+                </div>
+                <div>
+                    <svg width="132" height="126"><use href="#char-purple"/></svg>
+                </div>
+            </div>
+            <h1>FOCUS FRENZY</h1>
+            <p class="subtitle">An interactive experience about task switching &amp; executive functioning</p>
+            <div class="team-info">
+                <div class="team-card">
+                    <div class="team-label">TEAM A (Left Screen)</div>
+                    <div class="team-task">TASK 1 &mdash; Memory Match</div>
+                    <div class="team-desc">Match picture cards with text cards</div>
+                </div>
+                <div class="team-divider">
+                    <svg width="48" height="48" viewBox="0 0 60 60">
+                        <path d="M10 30 L25 30 L25 15 L45 30 L25 45 L25 30" fill="#00897b"/>
+                        <path d="M50 30 L35 30 L35 15 L15 30 L35 45 L35 30" fill="#F5A623" transform="translate(0,0) scale(-1,1) translate(-60,0)"/>
+                    </svg>
+                </div>
+                <div class="team-card">
+                    <div class="team-label">TEAM B (Right Screen)</div>
+                    <div class="team-task">TASK 2 &mdash; Word Search</div>
+                    <div class="team-desc">Tap any letter of a hidden word to find it</div>
+                </div>
+            </div>
+            <p class="switch-note">After 2 minutes, both teams will <strong>SWITCH TASKS!</strong></p>
+            <button class="start-btn">TAP TO START</button>
+        </div>
+    </div>
+
+    <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</body>
+</html>

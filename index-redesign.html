@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1">
+    <title>Focus Frenzy - Neurodivergent Interactive Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style-new.css">
+    <script>
+        // Determine which screen mode (left, right, or full)
+        const urlParams = new URLSearchParams(window.location.search);
+        window.SCREEN_MODE = urlParams.get('screen') || 'full'; // 'left', 'right', or 'full'
+
+        // Add dual-screen class if in split mode
+        if (window.SCREEN_MODE !== 'full') {
+            document.documentElement.classList.add('dual-screen');
+        }
+    </script>
+</head>
+<body>
+
+    <!-- Decorative Elements -->
+    <div class="cloud-deco cloud-left"></div>
+    <div class="cloud-deco cloud-right"></div>
+
+    <!-- Stars -->
+    <div class="star-deco" style="top: 15%; left: 10%;"></div>
+    <div class="star-deco" style="top: 25%; right: 15%;"></div>
+    <div class="star-deco" style="top: 70%; left: 8%;"></div>
+    <div class="star-deco" style="top: 80%; right: 12%;"></div>
+    <div class="star-deco" style="top: 40%; left: 50%;"></div>
+
+    <!-- ========== START SCREEN ========== -->
+    <div id="start-overlay">
+        <div class="start-hero-left">
+            <img src="./Assets/PNG Assets/Blink.png" alt="Blink Character">
+        </div>
+        <div id="start-content">
+            <h1>FOCUS FRENZY</h1>
+            <p class="subtitle">An interactive experience about task switching &amp; executive functioning</p>
+            <div class="team-info">
+                <div class="team-card">
+                    <div class="team-label">TEAM A (Left Screen)</div>
+                    <div class="team-task">TASK 1 — Memory Match</div>
+                    <div class="team-desc">Match picture cards with text cards</div>
+                </div>
+                <div class="team-divider">
+                    <svg width="60" height="60" viewBox="0 0 60 60">
+                        <path d="M10 30 L25 30 L25 15 L45 30 L25 45 L25 30" fill="#4FD1C5"/>
+                        <path d="M50 30 L35 30 L35 15 L15 30 L35 45 L35 30" fill="#E94F9E" transform="translate(0,0) scale(-1,1) translate(-60,0)"/>
+                    </svg>
+                </div>
+                <div class="team-card">
+                    <div class="team-label">TEAM B (Right Screen)</div>
+                    <div class="team-task">TASK 2 — Word Search</div>
+                    <div class="team-desc">Tap any letter of a hidden word to find it</div>
+                </div>
+            </div>
+            <p class="switch-note">After 2 minutes, both teams will <strong>SWITCH TASKS!</strong></p>
+            <button class="start-btn" id="start-btn">TAP TO START</button>
+        </div>
+        <div class="start-hero-right">
+            <img src="./Assets/PNG Assets/Aiden.png" alt="Aiden Character" style="width: 200px; margin-right: 20px;">
+            <img src="./Assets/PNG Assets/Zaya.png" alt="Zaya Character" style="width: 250px; margin-bottom: -30px;">
+            <img src="./Assets/PNG Assets/Lena.png" alt="Lena Character" style="width: 220px; margin-left: 10px;">
+        </div>
+    </div>
+
+    <!-- ========== TIMER BAR ========== -->
+    <div id="timer-bar">
+        <div id="timer-left">
+            <span id="round-label">ROUND 1 OF 2</span>
+        </div>
+        <div id="timer-center">
+            <span id="timer">2:00</span>
+        </div>
+        <div id="timer-right">
+            <div id="progress-wrap">
+                <div id="timer-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== GAME CONTAINER ========== -->
+    <div id="game-container">
+        <div id="left-screen" class="screen">
+            <div class="screen-inner" id="left-inner"></div>
+        </div>
+        <div id="screen-divider"></div>
+        <div id="right-screen" class="screen">
+            <div class="screen-inner" id="right-inner"></div>
+        </div>
+    </div>
+
+    <!-- ========== OVERLAY ========== -->
+    <div id="overlay">
+        <div id="overlay-content"></div>
+    </div>
+
+    <!-- ========== CONFETTI CANVAS ========== -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ========== SYNC INDICATOR ========== -->
+    <div id="sync-indicator" style="display: none;"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

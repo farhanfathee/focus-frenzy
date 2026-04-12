@@ -74,6 +74,11 @@ html.dual-screen, body.dual-screen {
     transition: opacity 0.8s ease, transform 0.8s ease;
 }
 
+/* Dual screen mode - start overlay full width */
+html.dual-screen #start-overlay {
+    width: 1920px;
+}
+
 /* Star field on start screen */
 #start-overlay::after {
     content: '';
@@ -287,6 +292,11 @@ html.dual-screen, body.dual-screen {
     border-bottom: 1px solid rgba(78, 205, 196, 0.2);
 }
 
+/* Dual screen mode - timer bar full width */
+html.dual-screen #timer-bar {
+    width: 1920px;
+}
+
 #timer-left, #timer-right {
     flex: 1;
 }
@@ -361,6 +371,11 @@ html.dual-screen, body.dual-screen {
     display: flex;
 }
 
+/* Dual screen mode - game container full width */
+html.dual-screen #game-container {
+    width: 1920px;
+}
+
 .screen {
     width: 1916px;
     height: 1000px;
@@ -408,10 +423,17 @@ html.dual-screen, body.dual-screen {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: flex-start;
     padding: 24px 40px;
     position: relative;
     overflow-y: auto;
     z-index: 1;
+}
+
+/* In dual screen mode, center the game content */
+html.dual-screen .screen-inner {
+    justify-content: center;
+    padding: 40px 60px;
 }
 
 /* ===== SCREEN HEADERS ===== */
@@ -766,6 +788,11 @@ html.dual-screen, body.dual-screen {
     -webkit-backdrop-filter: blur(12px);
 }
 
+/* Dual screen mode - overlay full width */
+html.dual-screen #overlay {
+    width: 1920px;
+}
+
 #overlay.active {
     opacity: 1;
     pointer-events: all;
@@ -867,6 +894,11 @@ html.dual-screen, body.dual-screen {
     z-index: 4000;
 }
 
+/* Dual screen mode - confetti full width */
+html.dual-screen #confetti-canvas {
+    width: 1920px;
+}
+
 /* ===== TASK COMPLETE BADGE ===== */
 .task-complete-badge {
     position: absolute;
@@ -923,6 +955,32 @@ html.dual-screen, body.dual-screen {
 /* ===== HIDDEN UTILITY ===== */
 .hidden {
     display: none !important;
+}
+
+/* ===== RESULT PREVIEW CARDS ===== */
+.result-card-preview {
+    width: 80px;
+    height: 100px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+/* ===== MASCOT BOUNCE ANIMATION ===== */
+.mascot-bounce {
+    animation: mascotBounce 2s ease-in-out infinite;
+}
+
+@keyframes mascotBounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-15px);
+    }
 }
 
 /* ===== DUAL SCREEN MODE ===== */
