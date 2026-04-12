@@ -218,9 +218,31 @@ function customizeStartScreen() {
     if (!IS_DUAL_SCREEN) return;
 
     // Both screens show identical content (no Team A/B split)
-    // Start screen is duplicated on both screens as shown in reference
     const startOverlay = document.getElementById('start-overlay');
     startOverlay.style.width = '1920px';
+
+    // Remove team-specific content and show unified content
+    const startContent = document.getElementById('start-content');
+    const teamInfo = startContent.querySelector('.team-info');
+
+    if (teamInfo) {
+        // Replace with unified message (same on both screens)
+        teamInfo.innerHTML = `
+            <div style="display: flex; gap: 40px; align-items: center; justify-content: center;">
+                <div class="team-card" style="border: 2px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.04); max-width: 500px;">
+                    <div class="team-label" style="color: #4FD1C5; font-size: 22px; text-transform: uppercase; letter-spacing: 1px;">Your Task</div>
+                    <div class="team-task" style="font-size: 28px; margin: 15px 0; color: #ffffff;">Memory Match</div>
+                    <div class="team-desc" style="font-size: 18px; color: rgba(255, 255, 255, 0.6);">Match picture cards with text cards</div>
+                </div>
+                <div style="font-size: 48px; color: #4FD1C5;">→</div>
+                <div class="team-card" style="border: 2px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.04); max-width: 500px;">
+                    <div class="team-label" style="color: #B794D6; font-size: 22px; text-transform: uppercase; letter-spacing: 1px;">Then Switch To</div>
+                    <div class="team-task" style="font-size: 28px; margin: 15px 0; color: #ffffff;">Word Search</div>
+                    <div class="team-desc" style="font-size: 18px; color: rgba(255, 255, 255, 0.6);">Tap any letter of a hidden word to find it</div>
+                </div>
+            </div>
+        `;
+    }
 }
 
 // ===== INITIALIZATION =====

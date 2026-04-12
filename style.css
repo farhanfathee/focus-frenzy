@@ -1005,23 +1005,74 @@ body.screen-right #right-screen {
 }
 
 /* Dual screen start overlay adjustments */
+html.dual-screen #start-overlay,
 body.screen-left #start-overlay,
 body.screen-right #start-overlay {
     justify-content: center;
+    gap: 20px;
+    padding: 40px;
 }
 
+html.dual-screen #start-content,
 body.screen-left #start-content,
 body.screen-right #start-content {
-    max-width: 800px;
+    max-width: 900px;
     margin: 0 auto;
+    flex-shrink: 1;
 }
 
+/* Scale down hero characters for dual-screen mode */
+html.dual-screen .start-hero-left,
 body.screen-left .start-hero-left {
-    margin-right: 60px;
+    margin-right: 20px;
+    max-width: 250px;
 }
 
+html.dual-screen .start-hero-left .hero-character,
+body.screen-left .start-hero-left .hero-character {
+    max-width: 250px !important;
+    width: 250px !important;
+}
+
+html.dual-screen .start-hero-right,
+body.screen-left .start-hero-right,
 body.screen-right .start-hero-right {
-    margin-left: 60px;
+    margin-left: 20px;
+    gap: 15px !important;
+    max-width: 300px;
+}
+
+html.dual-screen .start-hero-right .hero-character,
+body.screen-left .start-hero-right .hero-character,
+body.screen-right .start-hero-right .hero-character {
+    max-height: 140px !important;
+}
+
+html.dual-screen .char-aiden,
+body.screen-left .char-aiden,
+body.screen-right .char-aiden {
+    width: 120px !important;
+}
+
+html.dual-screen .char-lena,
+body.screen-left .char-lena,
+body.screen-right .char-lena {
+    width: 140px !important;
+    margin-bottom: -20px;
+}
+
+html.dual-screen .char-zaya,
+body.screen-left .char-zaya,
+body.screen-right .char-zaya {
+    width: 160px !important;
+    margin-top: 20px;
+}
+
+html.dual-screen .floating-char-top,
+body.screen-left .floating-char-top,
+body.screen-right .floating-char-top {
+    width: 70px;
+    top: 30px;
 }
 
 /* Sync indicator styles */
@@ -1074,6 +1125,30 @@ body.screen-right .start-hero-right {
     width: 1000px;
     height: 1000px;
     background: radial-gradient(circle at 75% 30%, rgba(155, 122, 184, 0.5), rgba(155, 122, 184, 0.2) 40%, transparent 65%);
+}
+
+/* Smaller clouds for dual-screen */
+html.dual-screen .cloud-left,
+html.dual-screen .cloud-right,
+body.screen-left .cloud-left,
+body.screen-left .cloud-right,
+body.screen-right .cloud-left,
+body.screen-right .cloud-right {
+    width: 600px;
+    height: 600px;
+    top: -50px;
+}
+
+html.dual-screen .cloud-left,
+body.screen-left .cloud-left,
+body.screen-right .cloud-left {
+    left: -50px;
+}
+
+html.dual-screen .cloud-right,
+body.screen-left .cloud-right,
+body.screen-right .cloud-right {
+    right: -50px;
 }
 
 /* Stars */
@@ -1187,6 +1262,48 @@ body.screen-right .start-hero-right {
     text-shadow: 0 4px 30px rgba(79, 209, 197, 0.5) !important;
     letter-spacing: 8px !important;
     margin-bottom: 20px !important;
+}
+
+/* Smaller title for dual-screen mode */
+html.dual-screen #start-content h1,
+body.screen-left #start-content h1,
+body.screen-right #start-content h1 {
+    font-size: 80px !important;
+    margin-bottom: 15px !important;
+}
+
+html.dual-screen #start-content .subtitle,
+body.screen-left #start-content .subtitle,
+body.screen-right #start-content .subtitle {
+    font-size: 20px !important;
+    margin-bottom: 30px !important;
+}
+
+html.dual-screen #start-content .team-info,
+body.screen-left #start-content .team-info,
+body.screen-right #start-content .team-info {
+    gap: 20px !important;
+}
+
+html.dual-screen #start-content .team-card,
+body.screen-left #start-content .team-card,
+body.screen-right #start-content .team-card {
+    padding: 25px 30px !important;
+    min-width: 300px !important;
+}
+
+html.dual-screen #start-content .switch-note,
+body.screen-left #start-content .switch-note,
+body.screen-right #start-content .switch-note {
+    font-size: 22px !important;
+    margin: 15px 0 25px !important;
+}
+
+html.dual-screen #start-content .start-btn,
+body.screen-left #start-content .start-btn,
+body.screen-right #start-content .start-btn {
+    padding: 20px 60px !important;
+    font-size: 28px !important;
 }
 
 /* Updated subtitle */

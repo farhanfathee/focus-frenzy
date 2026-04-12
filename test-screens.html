@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Frenzy - Screen Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1e 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px;
+        }
+        .container {
+            max-width: 900px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #4FD1C5, #FFA94D);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .subtitle {
+            font-size: 1.3em;
+            color: #8080a0;
+            margin-bottom: 50px;
+        }
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        .test-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 35px;
+            transition: all 0.3s ease;
+        }
+        .test-card:hover {
+            border-color: #4FD1C5;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(79, 209, 197, 0.3);
+        }
+        .test-card h2 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            color: #4FD1C5;
+        }
+        .test-card p {
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 25px;
+            font-size: 1.05em;
+            line-height: 1.6;
+        }
+        .test-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #4FD1C5, #3FBFB3);
+            color: white;
+            padding: 15px 35px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+        .test-link:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(79, 209, 197, 0.5);
+        }
+        .test-card.screen-b .test-link {
+            background: linear-gradient(135deg, #B794D6, #E94F9E);
+        }
+        .test-card.screen-b h2 {
+            color: #B794D6;
+        }
+        .test-card.screen-b:hover {
+            border-color: #B794D6;
+            box-shadow: 0 10px 30px rgba(183, 148, 214, 0.3);
+        }
+        .test-card.full .test-link {
+            background: linear-gradient(135deg, #FFA94D, #FF9F43);
+        }
+        .test-card.full h2 {
+            color: #FFA94D;
+        }
+        .test-card.full:hover {
+            border-color: #FFA94D;
+            box-shadow: 0 10px 30px rgba(255, 169, 77, 0.3);
+        }
+        .info {
+            margin-top: 50px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        .info h3 {
+            color: #4FD1C5;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+        .info ul {
+            text-align: left;
+            list-style: none;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 2;
+            font-size: 1.05em;
+        }
+        .info ul li:before {
+            content: "✓ ";
+            color: #4FD1C5;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 FOCUS FRENZY</h1>
+        <p class="subtitle">Test Individual Screen Layouts</p>
+
+        <div class="test-grid">
+            <div class="test-card screen-a">
+                <h2>SCREEN A</h2>
+                <p>Shows only Memory Match game<br>(Individual layout for left TV)</p>
+                <a href="index.html?screen=left" class="test-link" target="_blank">Open Screen A</a>
+            </div>
+
+            <div class="test-card screen-b">
+                <h2>SCREEN B</h2>
+                <p>Shows only Word Search game<br>(Individual layout for right TV)</p>
+                <a href="index.html?screen=right" class="test-link" target="_blank">Open Screen B</a>
+            </div>
+
+            <div class="test-card full">
+                <h2>FULL SCREEN</h2>
+                <p>Shows both games side-by-side<br>(Original 3840px layout)</p>
+                <a href="index.html" class="test-link" target="_blank">Open Full Screen</a>
+            </div>
+        </div>
+
+        <div class="info">
+            <h3>📋 How It Works</h3>
+            <ul>
+                <li><strong>Screen A (?screen=left)</strong> - Shows Memory Match game only in 1920x1080</li>
+                <li><strong>Screen B (?screen=right)</strong> - Shows Word Search game only in 1920x1080</li>
+                <li><strong>Full Screen (no parameter)</strong> - Shows both games in 3840x1080</li>
+                <li>Both screens sync automatically via BroadcastChannel API</li>
+                <li>Use launcher.html for easy dual-screen setup</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
